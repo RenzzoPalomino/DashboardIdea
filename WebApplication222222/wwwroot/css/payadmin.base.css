@@ -1,0 +1,148 @@
+/* ================================================================
+   payadmin.base.css
+   Variables globales, reset, tipografía
+   ================================================================ */
+
+/* ── Google Fonts ──────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ── CSS Design Tokens ─────────────────────────────────────────── */
+:root {
+  /* Brand */
+  --pa-brand:          #1262f8;
+  --pa-brand-hover:    #0d4fd6;
+  --pa-brand-light:    #eff6ff;
+  --pa-brand-glow:     rgba(18, 98, 248, 0.18);
+  --pa-accent:         #007BFF;
+
+  /* Neutrals */
+  --pa-bg:             #f5f7fb;
+  --pa-surface:        #ffffff;
+  --pa-border:         #e8ecf2;
+  --pa-border-light:   #f0f2f5;
+
+  /* Text */
+  --pa-text-primary:   #111827;
+  --pa-text-secondary: #4b5563;
+  --pa-text-muted:     #9ca3af;
+  --pa-text-inverse:   #ffffff;
+
+  /* Status */
+  --pa-approved:       #16a34a;
+  --pa-approved-bg:    #dcfce7;
+  --pa-approved-text:  #15803d;
+
+  --pa-pending:        #d97706;
+  --pa-pending-bg:     #fef3c7;
+  --pa-pending-text:   #b45309;
+
+  --pa-rejected:       #dc2626;
+  --pa-rejected-bg:    #fee2e2;
+  --pa-rejected-text:  #b91c1c;
+
+  --pa-info-bg:        #eff6ff;
+  --pa-info-text:      #1d4ed8;
+
+  --pa-warning-bg:     #fffbeb;
+  --pa-warning-text:   #92400e;
+
+  /* Sidebar */
+  --pa-sidebar-bg:         #0b1120;
+  --pa-sidebar-border:     rgba(255, 255, 255, 0.06);
+  --pa-sidebar-text:       rgba(255, 255, 255, 0.55);
+  --pa-sidebar-text-hover: rgba(255, 255, 255, 0.88);
+  --pa-sidebar-active-bg:  rgba(18, 98, 248, 0.22);
+  --pa-sidebar-w:          244px;
+  --pa-sidebar-w-col:      64px;
+
+  /* Layout */
+  --pa-topbar-h:       64px;
+  --pa-radius:         12px;
+  --pa-radius-sm:      8px;
+  --pa-radius-xs:      6px;
+
+  /* Shadows */
+  --pa-shadow-card:    0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(18,98,248,0.06);
+  --pa-shadow-modal:   0 8px 40px rgba(0,0,0,0.18), 0 2px 8px rgba(18,98,248,0.08);
+  --pa-shadow-sm:      0 1px 4px rgba(0,0,0,0.06);
+  --pa-shadow-lg:      0 12px 40px rgba(18,98,248,0.14);
+
+  /* Transitions */
+  --pa-transition:     0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  --pa-transition-slow: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Z-index scale */
+  --z-sidebar:  50;
+  --z-topbar:   40;
+  --z-overlay:  45;
+  --z-modal:    100;
+  --z-toast:    200;
+  --z-loader:   300;
+}
+
+/* ── Dark mode tokens ──────────────────────────────────────────── */
+[data-theme="dark"] {
+  --pa-bg:             #0d1117;
+  --pa-surface:        #161b22;
+  --pa-border:         #21262d;
+  --pa-border-light:   #1c2128;
+  --pa-text-primary:   #e6edf3;
+  --pa-text-secondary: #8b949e;
+  --pa-text-muted:     #484f58;
+  --pa-shadow-card:    0 1px 3px rgba(0,0,0,0.3), 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* ── Reset ─────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--pa-text-primary);
+  background-color: var(--pa-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img, video { max-width: 100%; height: auto; display: block; }
+button { font-family: inherit; cursor: pointer; }
+input, select, textarea { font-family: inherit; }
+a { text-decoration: none; color: inherit; }
+
+/* ── Typography ────────────────────────────────────────────────── */
+.font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--pa-text-primary);
+}
+
+/* ── Utility helpers ───────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pa-hidden { display: none !important; }

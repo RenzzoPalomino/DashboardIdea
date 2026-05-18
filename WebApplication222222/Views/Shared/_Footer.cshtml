@@ -1,0 +1,17 @@
+@*
+  _Footer.cshtml
+  Pie de página simple con versión y año dinámico.
+*@
+@{
+  var appVersion = ViewBag.AppVersion as string ?? "2.4.1";
+}
+
+<footer class="pa-footer" role="contentinfo">
+  <p>
+    © <span id="paFooterYear">@DateTime.Now.Year</span>
+    <span class="pa-footer__brand">PayAdmin</span>
+    · Pasarela de Pagos
+    · v<span>@appVersion</span>
+  </p>
+  <p>Todos los derechos reservados.</p>
+</footer>

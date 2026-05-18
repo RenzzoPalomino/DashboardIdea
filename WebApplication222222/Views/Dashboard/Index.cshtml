@@ -1,0 +1,153 @@
+﻿@*
+  Dashboard/Index.cshtml
+  ViewModel sugerido: DashboardViewModel
+*@
+@model dynamic
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Fallback para preview estático
+    var totalProcessed = ViewBag.TotalProcessed ?? "$1,284,560.00";
+    var approved = ViewBag.Approved ?? "2,341";
+    var pending = ViewBag.Pending ?? "128";
+    var rejected = ViewBag.Rejected ?? "47";
+    var today = DateTime.Now.ToString("dddd, dd 'de' MMMM 'de' yyyy",
+                           new System.Globalization.CultureInfo("es-PE"));
+}
+
+@section HeadScripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+}
+
+@* Page header *@
+<div class="pa-page-header">
+    <div>
+        <h1 class="pa-page-title">Dashboard</h1>
+        <p class="pa-page-subtitle">Resumen de pagos · @today</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="pa-btn pa-btn--secondary">
+            <i data-lucide="download" style="width:15px;height:15px;"></i>
+            Exportar
+        </button>
+        <button id="paDashRefresh" class="pa-btn pa-btn--primary">
+            <i data-lucide="refresh-cw" style="width:15px;height:15px;"></i>
+            Actualizar
+        </button>
+    </div>
+</div>
+
+@* KPI Cards *@
+<div class="pa-kpi-grid">
+    <div class="pa-kpi-card">
+        <div class="pa-kpi-icon pa-kpi-icon--total" aria-hidden="true">
+            <i data-lucide="dollar-sign" style="width:20px;height:20px;"></i>
+        </div>
+        <div>
+            <p class="pa-kpi-label">Total Procesado</p>
+            <p class="pa-kpi-value" id="kpiTotal">@totalProcessed</p>
+            <p class="pa-kpi-delta pa-kpi-delta--positive">↑ 12.4% vs ayer</p>
+        </div>
+    </div>
+    <div class="pa-kpi-card">
+        <div class="pa-kpi-icon pa-kpi-icon--approved" aria-hidden="true">
+            <i data-lucide="check-circle" style="width:20px;height:20px;"></i>
+        </div>
+        <div>
+            <p class="pa-kpi-label">Pagos Aprobados</p>
+            <p class="pa-kpi-value" id="kpiApproved">@approved</p>
+            <p class="pa-kpi-delta pa-kpi-delta--positive">↑ 8.2% vs ayer</p>
+        </div>
+    </div>
+    <div class="pa-kpi-card">
+        <div class="pa-kpi-icon pa-kpi-icon--pending" aria-hidden="true">
+            <i data-lucide="clock" style="width:20px;height:20px;"></i>
+        </div>
+        <div>
+            <p class="pa-kpi-label">Pagos Pendientes</p>
+            <p class="pa-kpi-value" id="kpiPending">@pending</p>
+            <p class="pa-kpi-delta pa-kpi-delta--neutral">→ Sin cambio</p>
+        </div>
+    </div>
+    <div class="pa-kpi-card">
+        <div class="pa-kpi-icon pa-kpi-icon--rejected" aria-hidden="true">
+            <i data-lucide="x-circle" style="width:20px;height:20px;"></i>
+        </div>
+        <div>
+            <p class="pa-kpi-label">Pagos Rechazados</p>
+            <p class="pa-kpi-value" id="kpiRejected">@rejected</p>
+            <p class="pa-kpi-delta pa-kpi-delta--negative">↓ 3.1% vs ayer</p>
+        </div>
+    </div>
+</div>
+
+@* Chart + Actividad *@
+<div class="pa-dash-grid">
+
+    @* Chart card *@
+    <div class="pa-card pa-chart-card">
+        <div class="pa-card__header">
+            <h2 class="pa-card__title">Volumen de Pagos</h2>
+            <div style="display:flex;gap:6px;">
+                <button class="pa-range-btn is-active" data-pa-range="7d">7d</button>
+                <button class="pa-range-btn" data-pa-range="30d">30d</button>
+                <button class="pa-range-btn" data-pa-range="90d">90d</button>
+            </div>
+        </div>
+        <div class="pa-card__body">
+            <canvas id="paDashChart" height="110" role="img" aria-label="Gráfico de volumen de pagos"></canvas>
+        </div>
+    </div>
+
+    @* Recent activity *@
+    <div class="pa-card">
+        <div class="pa-card__header">
+            <h2 class="pa-card__title">Actividad Reciente</h2>
+            <a href="@Url.Action("Index","Transacciones")"
+               style="font-size:0.8rem;color:var(--pa-brand);font-weight:600;"
+               class="hover:underline">
+                Ver todo
+            </a>
+        </div>
+        <div class="pa-card__body pa-card__body--flush">
+            <ul class="pa-activity-list" aria-label="Transacciones recientes">
+                @{
+                    var activities = new[] {
+                new { Name="Valentina Torres", Meta="Visa ···· 4821 · hace 2m",  Amount="S/. 1,200.00", Status="aprobado", Init="V" },
+                new { Name="Ricardo Mendoza",  Meta="Mastercard ···· 0034 · hace 5m", Amount="S/. 340.50", Status="pendiente", Init="R" },
+                new { Name="Carla Sánchez",    Meta="Yape · hace 8m",           Amount="S/. 85.00",  Status="rechazado", Init="C" },
+                new { Name="Miguel Castro",    Meta="Visa ···· 7722 · hace 12m", Amount="S/. 5,800.00", Status="aprobado", Init="M" },
+                new { Name="Lucía Paredes",    Meta="Plin · hace 18m",          Amount="S/. 220.00", Status="aprobado", Init="L" },
+                };
+                }
+                @foreach (var a in activities)
+                {
+                    <li class="pa-activity-item">
+                        <div class="pa-activity-avatar pa-activity-avatar--@a.Status" aria-hidden="true">@a.Init</div>
+                        <div style="flex:1;min-width:0;">
+                            <p class="pa-activity-name">@a.Name</p>
+                            <p class="pa-activity-meta">@a.Meta</p>
+                        </div>
+                        <div style="text-align:right;flex-shrink:0;">
+                            <p class="pa-activity-amount">@a.Amount</p>
+                            <span class="pa-badge pa-badge--@a.Status">@a.Status.Substring(0, 1).ToUpper()@a.Status.Substring(1)</span>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+</div>@* /pa-dash-grid *@
+
+@section Scripts {
+    <script src="~/js/modules/dashboard.js" asp-append-version="true"></script>
+    <script>
+        // Pasar datos del servidor al módulo dashboard.
+        // En producción: PayAdmin.dashboard.init(Html.Raw(Json.Serialize(Model.ChartData)));
+        document.addEventListener('DOMContentLoaded', function () {
+            PayAdmin.dashboard.init(null); // null = usa datos de demo internos
+        });
+    </script>
+}

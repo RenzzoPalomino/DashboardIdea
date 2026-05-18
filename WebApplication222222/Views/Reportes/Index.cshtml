@@ -1,0 +1,97 @@
+@*
+  Reportes/Index.cshtml
+  Reportes: gráfico donut de distribución + gráfico de tendencia.
+*@
+@{
+  ViewData["Title"] = "Reportes";
+  Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section HeadScripts {
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+}
+
+<div class="pa-page-header">
+  <div>
+    <h1 class="pa-page-title">Reportes</h1>
+    <p class="pa-page-subtitle">Análisis y métricas de la pasarela</p>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button class="pa-btn pa-btn--secondary">
+      <i data-lucide="download" style="width:15px;height:15px;"></i>
+      Exportar PDF
+    </button>
+    <button class="pa-btn pa-btn--primary">
+      <i data-lucide="refresh-cw" style="width:15px;height:15px;"></i>
+      Actualizar
+    </button>
+  </div>
+</div>
+
+<div class="pa-reports-grid">
+
+  @* Distribución de estados *@
+  <div class="pa-card">
+    <div class="pa-card__header">
+      <h2 class="pa-card__title">Distribución por Estado</h2>
+      <span class="pa-badge pa-badge--neutral">Últimos 30 días</span>
+    </div>
+    <div class="pa-card__body" style="display:flex;flex-direction:column;align-items:center;">
+      <canvas id="paReportDonut" style="max-width:260px;" aria-label="Gráfico donut de distribución de pagos"></canvas>
+    </div>
+  </div>
+
+  @* Método de pago *@
+  <div class="pa-card">
+    <div class="pa-card__header">
+      <h2 class="pa-card__title">Métodos de Pago</h2>
+      <span class="pa-badge pa-badge--neutral">Últimos 30 días</span>
+    </div>
+    <div class="pa-card__body">
+      @{
+        var methods = new[] {
+          new { Name="Visa",       Pct=48, Color="var(--pa-brand)" },
+          new { Name="Mastercard", Pct=31, Color="#f59e0b" },
+          new { Name="Yape",       Pct=14, Color="#10b981" },
+          new { Name="Plin",       Pct=7,  Color="#8b5cf6" },
+        };
+      }
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        @foreach (var m in methods)
+        {
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+              <span style="font-size:0.83rem;font-weight:600;">@m.Name</span>
+              <span style="font-size:0.83rem;color:var(--pa-text-muted);">@m.Pct%</span>
+            </div>
+            <div style="height:7px;background:var(--pa-border);border-radius:99px;overflow:hidden;">
+              <div style="width:@m.Pct%;height:100%;background:@m.Color;border-radius:99px;
+                          transition:width 0.6s ease;"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+</div>
+
+@* Tendencia de ingresos *@
+<div class="pa-card" style="margin-top:16px;">
+  <div class="pa-card__header">
+    <h2 class="pa-card__title">Tendencia de Ingresos (últimos 30 días)</h2>
+    <span class="pa-badge pa-badge--brand">S/.</span>
+  </div>
+  <div class="pa-card__body">
+    <canvas id="paReportTrend" height="90" aria-label="Gráfico de tendencia de ingresos"></canvas>
+  </div>
+</div>
+
+@section Scripts {
+  <script src="~/js/modules/reports.js" asp-append-version="true"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      PayAdmin.reports.init(null); // null = demo data
+    });
+  </script>
+}

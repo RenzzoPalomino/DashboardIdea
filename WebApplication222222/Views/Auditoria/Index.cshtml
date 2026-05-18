@@ -1,0 +1,106 @@
+@*
+  Auditoria/Index.cshtml
+  Log de auditoría de acciones sobre la plataforma.
+*@
+@{
+  ViewData["Title"] = "Auditoría";
+  Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="pa-page-header">
+  <div>
+    <h1 class="pa-page-title">Auditoría</h1>
+    <p class="pa-page-subtitle">Registro de acciones realizadas en la plataforma</p>
+  </div>
+  <button class="pa-btn pa-btn--secondary">
+    <i data-lucide="download" style="width:15px;height:15px;"></i>
+    Exportar log
+  </button>
+</div>
+
+@* Filters *@
+<div class="pa-card" style="margin-bottom:16px;">
+  <div class="pa-card__body">
+    <div class="pa-filters">
+      <div class="pa-input-group" style="flex:1;min-width:200px;">
+        <i data-lucide="search" class="pa-input-icon" aria-hidden="true"></i>
+        <input type="search" class="pa-input pa-input--with-icon" placeholder="Buscar acción, usuario..." />
+      </div>
+      <select class="pa-select" style="min-width:140px;">
+        <option value="">Todas las acciones</option>
+        <option>CREATE</option>
+        <option>UPDATE</option>
+        <option>DELETE</option>
+        <option>LOGIN</option>
+      </select>
+      <input type="date" class="pa-input" style="min-width:150px;" />
+    </div>
+  </div>
+</div>
+
+<div class="pa-card">
+  <div class="pa-card__body pa-card__body--flush">
+    <div class="pa-table-wrapper">
+      <table class="pa-table" aria-label="Log de auditoría">
+        <thead>
+          <tr>
+            <th scope="col">Acción</th>
+            <th scope="col">Usuario</th>
+            <th scope="col">Módulo</th>
+            <th scope="col">Descripción</th>
+            <th scope="col">IP</th>
+            <th scope="col">Fecha y hora</th>
+          </tr>
+        </thead>
+        <tbody>
+          @{
+            var logs = new[] {
+              new { Action="LOGIN",  User="v.torres@@empresa.com",  Module="Auth",          Desc="Inicio de sesión exitoso",          Ip="192.168.1.10", DateTime="15/12/2024 10:30:01" },
+              new { Action="UPDATE", User="v.torres@@empresa.com",  Module="Configuración", Desc="URL de retorno actualizada",        Ip="192.168.1.10", DateTime="15/12/2024 10:32:45" },
+              new { Action="CREATE", User="r.mendoza@@empresa.com", Module="Webhooks",      Desc="Nuevo endpoint registrado",         Ip="192.168.1.22", DateTime="15/12/2024 09:55:12" },
+              new { Action="DELETE", User="r.mendoza@@empresa.com", Module="Webhooks",      Desc="Endpoint eliminado: staging.../ipn",Ip="192.168.1.22", DateTime="15/12/2024 09:58:33" },
+              new { Action="LOGIN",  User="c.sanchez@@empresa.com", Module="Auth",          Desc="Inicio de sesión exitoso",          Ip="10.0.0.5",     DateTime="15/12/2024 09:00:00" },
+              new { Action="UPDATE", User="admin@@empresa.com",     Module="Usuarios",      Desc="Rol de usuario actualizado",        Ip="192.168.1.1",  DateTime="14/12/2024 17:22:10" },
+            };
+            string ActionClass(string a) => a switch { "CREATE"=>"create","UPDATE"=>"update","DELETE"=>"delete",_=>"login" };
+          }
+          @foreach (var log in logs)
+          {
+            <tr>
+              <td>
+                <span class="pa-audit-tag pa-audit-tag--@ActionClass(log.Action)">
+                  @log.Action
+                </span>
+              </td>
+              <td style="font-size:0.82rem;color:var(--pa-text-secondary);">@log.User</td>
+              <td style="font-size:0.82rem;font-weight:500;">@log.Module</td>
+              <td style="font-size:0.82rem;color:var(--pa-text-muted);max-width:240px;">@log.Desc</td>
+              <td style="font-size:0.78rem;font-family:'JetBrains Mono',monospace;color:var(--pa-text-muted);">@log.Ip</td>
+              <td style="font-size:0.78rem;color:var(--pa-text-muted);white-space:nowrap;">@log.DateTime</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="pa-card__footer">
+    <p style="font-size:0.82rem;color:var(--pa-text-muted);">Mostrando <strong>1–6</strong> de <strong>1,248</strong> registros</p>
+    <nav class="pa-pagination" aria-label="Paginación">
+      <button class="pa-page-btn" disabled>
+        <i data-lucide="chevron-left" style="width:14px;height:14px;" aria-hidden="true"></i>
+      </button>
+      <button class="pa-page-btn is-active" aria-current="page">1</button>
+      <button class="pa-page-btn">2</button>
+      <button class="pa-page-btn">3</button>
+      <span class="pa-pagination__ellipsis">…</span>
+      <button class="pa-page-btn">125</button>
+      <button class="pa-page-btn">
+        <i data-lucide="chevron-right" style="width:14px;height:14px;" aria-hidden="true"></i>
+      </button>
+    </nav>
+  </div>
+</div>
+
+@section Scripts{
+<script src="~/js/modules/users.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,244 @@
+@*
+  Transacciones/Index.cshtml
+  Tabla de transacciones con filtros server-side (GET) + búsqueda client-side.
+
+  ViewModel sugerido:
+    public class TransactionListViewModel {
+      public List<TransactionRow> Items { get; set; }
+      public int TotalCount { get; set; }
+      public int Page { get; set; }
+      public int PageSize { get; set; }
+      public string? Query { get; set; }
+      public string? Status { get; set; }
+      public string? Method { get; set; }
+      public string? Date { get; set; }
+    }
+*@
+@{
+  ViewData["Title"] = "Transacciones";
+  Layout = "~/Views/Shared/_Layout.cshtml";
+
+  // Filtros activos (desde query string)
+  var qQuery  = Context.Request.Query["q"].ToString();
+  var qStatus = Context.Request.Query["status"].ToString();
+  var qMethod = Context.Request.Query["method"].ToString();
+  var qDate   = Context.Request.Query["date"].ToString();
+  int qPage   = int.TryParse(Context.Request.Query["page"], out var p) ? p : 1;
+
+  // Demo rows (en producción vienen del ViewModel)
+  var rows = new[] {
+    new { Id="OP-20241201-0001", Client="Valentina Torres", Email="v.torres@@gmail.com",    Amount="S/. 1,200.00", Currency="PEN", Method="Visa",       Status="aprobado",  Date="15/12/2024 10:34", TxSearch="valentina torres v.torres@@gmail.com op-20241201-0001 visa aprobado" },
+    new { Id="OP-20241201-0002", Client="Ricardo Mendoza",  Email="r.mendoza@@hotmail.com", Amount="S/. 340.50",   Currency="USD", Method="Mastercard", Status="pendiente", Date="15/12/2024 10:28", TxSearch="ricardo mendoza r.mendoza@@hotmail.com op-20241201-0002 mastercard pendiente" },
+    new { Id="OP-20241201-0003", Client="Carla Sánchez",    Email="c.sanchez@@gmail.com",   Amount="S/. 85.00",    Currency="PEN", Method="Yape",       Status="rechazado", Date="15/12/2024 10:21", TxSearch="carla sanchez c.sanchez@@gmail.com op-20241201-0003 yape rechazado" },
+    new { Id="OP-20241201-0004", Client="Miguel Castro",    Email="m.castro@@empresa.pe",   Amount="S/. 5,800.00", Currency="PEN", Method="Visa",       Status="aprobado",  Date="15/12/2024 10:14", TxSearch="miguel castro m.castro@@empresa.pe op-20241201-0004 visa aprobado" },
+    new { Id="OP-20241201-0005", Client="Lucía Paredes",    Email="l.paredes@@yahoo.com",   Amount="S/. 220.00",   Currency="PEN", Method="Plin",       Status="aprobado",  Date="15/12/2024 10:05", TxSearch="lucia paredes l.paredes@@yahoo.com op-20241201-0005 plin aprobado" },
+    new { Id="OP-20241201-0006", Client="Jorge Villanueva", Email="j.villa@@gmail.com",     Amount="S/. 1,750.00", Currency="USD", Method="Mastercard", Status="aprobado",  Date="15/12/2024 09:58", TxSearch="jorge villanueva j.villa@@gmail.com op-20241201-0006 mastercard aprobado" },
+    new { Id="OP-20241201-0007", Client="Andrea Huanca",    Email="a.huanca@@gmail.com",    Amount="S/. 60.00",    Currency="PEN", Method="Yape",       Status="rechazado", Date="15/12/2024 09:47", TxSearch="andrea huanca a.huanca@@gmail.com op-20241201-0007 yape rechazado" },
+    new { Id="OP-20241201-0008", Client="Fernando Díaz",    Email="f.diaz@@empresa.com",    Amount="S/. 4,200.00", Currency="PEN", Method="Visa",       Status="pendiente", Date="15/12/2024 09:39", TxSearch="fernando diaz f.diaz@@empresa.com op-20241201-0008 visa pendiente" },
+    new { Id="OP-20241201-0009", Client="Paola Guerrero",   Email="p.guerrero@@gmail.com",  Amount="S/. 980.00",   Currency="PEN", Method="Plin",       Status="aprobado",  Date="15/12/2024 09:30", TxSearch="paola guerrero p.guerrero@@gmail.com op-20241201-0009 plin aprobado" },
+    new { Id="OP-20241201-0010", Client="Sebastián Rojas",  Email="s.rojas@@outlook.com",   Amount="S/. 310.00",   Currency="USD", Method="Mastercard", Status="aprobado",  Date="15/12/2024 09:22", TxSearch="sebastian rojas s.rojas@@outlook.com op-20241201-0010 mastercard aprobado" },
+  };
+}
+
+@* Page header *@
+<div class="pa-page-header">
+  <div>
+    <h1 class="pa-page-title">Transacciones</h1>
+    <p class="pa-page-subtitle">Listado completo de pagos procesados</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="@Url.Action("Export","Transacciones")" class="pa-btn pa-btn--secondary">
+      <i data-lucide="download" style="width:15px;height:15px;"></i>
+      Exportar CSV
+    </a>
+  </div>
+</div>
+
+@* Filters (server-side GET + client-side instant search) *@
+<div class="pa-card pa-tx-filters">
+  <div class="pa-card__body">
+    <form method="get" asp-action="Index">
+      <div class="pa-filters">
+
+        @* Búsqueda client-side (no refresca página) *@
+        <div class="pa-input-group" style="flex:1;min-width:200px;">
+          <i data-lucide="search" class="pa-input-icon" aria-hidden="true"></i>
+          <input type="search"
+                 id="paTxSearch"
+                 class="pa-input pa-input--with-icon"
+                 placeholder="Buscar código, cliente, correo..."
+                 autocomplete="off"
+                 aria-label="Buscar en tabla" />
+        </div>
+
+        @* Estado (server-side) *@
+        <select name="status" id="paTxStatus" class="pa-select" style="min-width:155px;"
+                aria-label="Filtrar por estado">
+          <option value="" selected="@(qStatus == "")">Todos los estados</option>
+          <option value="aprobado"  selected="@(qStatus == "aprobado")">Aprobado</option>
+          <option value="pendiente" selected="@(qStatus == "pendiente")">Pendiente</option>
+          <option value="rechazado" selected="@(qStatus == "rechazado")">Rechazado</option>
+        </select>
+
+        @* Método (server-side) *@
+        <select name="method" id="paTxMethod" class="pa-select" style="min-width:155px;"
+                aria-label="Filtrar por método de pago">
+          <option value="" selected="@(qMethod == "")">Método de pago</option>
+          <option value="visa"       selected="@(qMethod == "visa")">Visa</option>
+          <option value="mastercard" selected="@(qMethod == "mastercard")">Mastercard</option>
+          <option value="yape"       selected="@(qMethod == "yape")">Yape</option>
+          <option value="plin"       selected="@(qMethod == "plin")">Plin</option>
+        </select>
+
+        @* Fecha (server-side) *@
+        <input type="date" name="date" id="paTxDate"
+               class="pa-input" style="min-width:150px;"
+               value="@qDate"
+               aria-label="Filtrar por fecha" />
+
+        <button type="submit" class="pa-btn pa-btn--primary">
+          <i data-lucide="filter" style="width:14px;height:14px;"></i>
+          Filtrar
+        </button>
+
+        @if (!string.IsNullOrEmpty(qStatus) || !string.IsNullOrEmpty(qMethod) || !string.IsNullOrEmpty(qDate))
+        {
+          <a href="@Url.Action("Index","Transacciones")" class="pa-btn pa-btn--ghost">
+            <i data-lucide="x" style="width:14px;height:14px;"></i>
+            Limpiar
+          </a>
+        }
+
+      </div>
+    </form>
+  </div>
+</div>
+
+@* Table *@
+<div class="pa-card">
+  <div class="pa-card__header">
+    <p style="font-size:0.82rem;color:var(--pa-text-muted);">
+      <span id="paTxCount">@rows.Length</span> transacciones encontradas
+    </p>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span style="font-size:0.8rem;color:var(--pa-text-muted);">Mostrar</span>
+      <select class="pa-select" style="width:70px;height:32px;font-size:0.8rem;"
+              aria-label="Filas por página">
+        <option>10</option>
+        <option>25</option>
+        <option>50</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="pa-card__body pa-card__body--flush">
+    <div class="pa-table-wrapper">
+      <table class="pa-table" id="paTxTable" aria-label="Tabla de transacciones">
+        <thead>
+          <tr>
+            <th scope="col" style="width:36px;">
+              <input type="checkbox" class="pa-checkbox" aria-label="Seleccionar todos" />
+            </th>
+            <th scope="col">Código Op.</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Correo</th>
+            <th scope="col">Monto</th>
+            <th scope="col">Moneda</th>
+            <th scope="col">Método</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var tx in rows)
+          {
+            <tr data-tx-row
+                data-tx-search="@tx.TxSearch"
+                data-tx-status="@tx.Status"
+                data-tx-method="@tx.Method.ToLower()"
+                data-tx-date="@tx.Date">
+              <td><input type="checkbox" class="pa-checkbox" aria-label="Seleccionar @tx.Id" /></td>
+              <td><span class="pa-table__code">@tx.Id</span></td>
+              <td>
+                <div class="pa-table__client">
+                  <div class="pa-table__avatar" aria-hidden="true">@tx.Client[0]</div>
+                  <span class="pa-table__client-name">@tx.Client</span>
+                </div>
+              </td>
+              <td style="font-size:0.82rem;color:var(--pa-text-muted);">@tx.Email</td>
+              <td class="pa-table__amount">@tx.Amount</td>
+              <td style="font-size:0.82rem;font-weight:500;color:var(--pa-text-muted);">@tx.Currency</td>
+              <td><span class="pa-method-pill">@tx.Method</span></td>
+              <td>
+                <span class="pa-badge pa-badge--@tx.Status">
+                  @tx.Status.Substring(0,1).ToUpper()@tx.Status.Substring(1)
+                </span>
+              </td>
+              <td style="font-size:0.78rem;color:var(--pa-text-muted);white-space:nowrap;">@tx.Date</td>
+              <td>
+                <div class="pa-table__actions">
+                  <button class="pa-btn--icon-ghost"
+                          title="Ver detalle"
+                          aria-label="Ver detalle de @tx.Id"
+                          onclick="PayAdmin.transactions.openModal('@tx.Id')">
+                    <i data-lucide="eye" style="width:15px;height:15px;" aria-hidden="true"></i>
+                  </button>
+                  <a href="@Url.Action("Voucher","Transacciones", new { id = tx.Id })"
+                     class="pa-btn--icon-ghost"
+                     title="Descargar comprobante"
+                     aria-label="Descargar comprobante de @tx.Id">
+                    <i data-lucide="download" style="width:15px;height:15px;" aria-hidden="true"></i>
+                  </a>
+                  <button class="pa-btn--icon-ghost"
+                          title="Reintentar consulta"
+                          aria-label="Reintentar consulta de @tx.Id"
+                          onclick="PayAdmin.transactions.retryQuery(this,'@tx.Id')">
+                    <i data-lucide="refresh-cw" style="width:15px;height:15px;" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+          @* Empty state row (hidden when rows exist) *@
+          <tr data-tx-empty style="display:none;">
+            <td colspan="10">
+              <div class="pa-table__empty">
+                <i data-lucide="inbox" class="pa-table__empty-icon" aria-hidden="true"></i>
+                <p>No se encontraron transacciones con esos filtros.</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @* Pagination *@
+  <div class="pa-card__footer">
+    <p style="font-size:0.82rem;color:var(--pa-text-muted);">
+      Mostrando <strong>1–@rows.Length</strong> de <strong>128</strong>
+    </p>
+    <nav class="pa-pagination" aria-label="Paginación">
+      <button class="pa-page-btn" disabled aria-label="Página anterior">
+        <i data-lucide="chevron-left" style="width:14px;height:14px;" aria-hidden="true"></i>
+      </button>
+      @for (int i = 1; i <= 4; i++)
+      {
+        <button class="pa-page-btn @(i == qPage ? "is-active" : "")"
+                aria-label="Página @i"
+                aria-current="@(i == qPage ? "page" : "false")">@i</button>
+      }
+      <span class="pa-pagination__ellipsis" aria-hidden="true">…</span>
+      <button class="pa-page-btn" aria-label="Página 13">13</button>
+      <button class="pa-page-btn" aria-label="Página siguiente">
+        <i data-lucide="chevron-right" style="width:14px;height:14px;" aria-hidden="true"></i>
+      </button>
+    </nav>
+  </div>
+
+</div>
+
+@section Scripts {
+  <script src="~/js/modules/transactions.js" asp-append-version="true"></script>
+}

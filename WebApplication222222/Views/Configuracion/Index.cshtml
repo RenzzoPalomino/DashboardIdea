@@ -1,0 +1,180 @@
+@*
+  Configuracion/Index.cshtml
+  Configuración del comercio: datos, logo, credenciales, ambiente.
+*@
+@{
+  ViewData["Title"] = "Configuración";
+  Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="pa-page-header">
+  <div>
+    <h1 class="pa-page-title">Configuración</h1>
+    <p class="pa-page-subtitle">Parámetros del comercio y credenciales de integración</p>
+  </div>
+</div>
+
+<div class="pa-settings-grid">
+
+  @* ── Columna izquierda: info del comercio ── *@
+  <div class="pa-card">
+    <div class="pa-card__header">
+      <h2 class="pa-card__title">Información del Comercio</h2>
+    </div>
+    <div class="pa-card__body" style="display:flex;flex-direction:column;gap:16px;">
+
+      @* Logo upload *@
+      <div id="paLogoDropzone" class="pa-logo-upload">
+        <div class="pa-logo-preview" id="paLogoPreview">
+          <i data-lucide="store" style="width:28px;height:28px;color:var(--pa-brand);" aria-hidden="true"></i>
+        </div>
+        <div>
+          <p style="font-size:0.82rem;font-weight:600;margin:0 0 2px;">Logo del comercio</p>
+          <p style="font-size:0.75rem;color:var(--pa-text-muted);margin:0 0 8px;">
+            PNG, JPG · máx. 2 MB
+          </p>
+          <label class="pa-btn pa-btn--secondary pa-btn--sm" style="cursor:pointer;">
+            <i data-lucide="upload" style="width:13px;height:13px;" aria-hidden="true"></i>
+            Subir logo
+            <input id="paLogoInput" type="file" accept="image/*" class="sr-only" />
+          </label>
+        </div>
+      </div>
+
+      <div class="pa-field">
+        <label class="pa-label pa-label--required" for="merchantName">Nombre del comercio</label>
+        <input id="merchantName" type="text" class="pa-input" value="Mi Empresa S.A.C." />
+      </div>
+      <div class="pa-field">
+        <label class="pa-label pa-label--required" for="merchantRuc">RUC / Identificación</label>
+        <input id="merchantRuc" type="text" class="pa-input" value="20600112233" maxlength="11" />
+      </div>
+      <div class="pa-field">
+        <label class="pa-label" for="returnUrl">URL de retorno</label>
+        <input id="returnUrl" type="url" class="pa-input" value="https://miempresa.com/pago/retorno" />
+      </div>
+      <div class="pa-field">
+        <label class="pa-label" for="ipnUrl">URL de notificación (IPN/Webhook)</label>
+        <input id="ipnUrl" type="url" class="pa-input" value="https://miempresa.com/api/ipn" />
+      </div>
+      <div class="pa-field">
+        <label class="pa-label" for="supportEmail">Email de soporte</label>
+        <input id="supportEmail" type="email" class="pa-input" value="soporte@miempresa.com" />
+      </div>
+
+      <button class="pa-btn pa-btn--primary pa-btn--full">
+        <i data-lucide="save" style="width:15px;height:15px;" aria-hidden="true"></i>
+        Guardar cambios
+      </button>
+    </div>
+  </div>
+
+  @* ── Columna derecha: ambiente + credenciales ── *@
+  <div style="display:flex;flex-direction:column;gap:16px;">
+
+    @* Ambiente *@
+    <div class="pa-card">
+      <div class="pa-card__header">
+        <h2 class="pa-card__title">Ambiente de Operación</h2>
+      </div>
+      <div class="pa-card__body" style="display:flex;flex-direction:column;gap:12px;">
+        <p style="font-size:0.82rem;color:var(--pa-text-muted);margin:0;">
+          Selecciona el ambiente activo para la pasarela de pagos.
+        </p>
+        <div class="pa-env-toggle">
+          <button id="paBtnSandbox" class="pa-env-toggle__btn is-active"
+                  aria-pressed="true">
+            <i data-lucide="flask-conical" style="width:15px;height:15px;" aria-hidden="true"></i>
+            Sandbox
+          </button>
+          <button id="paBtnProduction" class="pa-env-toggle__btn"
+                  aria-pressed="false">
+            <i data-lucide="globe" style="width:15px;height:15px;" aria-hidden="true"></i>
+            Producción
+          </button>
+        </div>
+        <div id="paEnvWarning" class="pa-alert pa-alert--warning pa-hidden" role="alert">
+          <i data-lucide="alert-triangle" style="width:15px;height:15px;flex-shrink:0;" aria-hidden="true"></i>
+          <span>Estás en modo <strong>Producción</strong>. Los pagos son reales y afectan clientes reales.</span>
+        </div>
+      </div>
+    </div>
+
+    @* Credenciales *@
+    <div class="pa-card">
+      <div class="pa-card__header">
+        <h2 class="pa-card__title">Credenciales API</h2>
+        <button id="paToggleCredentials" class="pa-btn pa-btn--ghost pa-btn--sm">
+          <i data-lucide="eye-off" style="width:14px;height:14px;" aria-hidden="true"></i>
+          Mostrar
+        </button>
+      </div>
+      <div class="pa-card__body" style="display:flex;flex-direction:column;gap:14px;">
+
+        <div class="pa-field">
+          <label class="pa-label" for="merchantId">Merchant ID</label>
+          <div class="pa-credential">
+            <input type="password" id="merchantId" class="pa-input"
+                   data-pa-credential
+                   value="MC-20241201-XXXXXX" readonly
+                   aria-label="Merchant ID" />
+            <button class="pa-credential__copy"
+                    data-pa-copy="merchantId"
+                    title="Copiar Merchant ID"
+                    aria-label="Copiar Merchant ID">
+              <i data-lucide="copy" style="width:14px;height:14px;" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="pa-field">
+          <label class="pa-label" for="apiKeyPublic">API Key Pública</label>
+          <div class="pa-credential">
+            <input type="password" id="apiKeyPublic" class="pa-input"
+                   data-pa-credential
+                   value="pk_sandbox_abcdefghijklmnopqrstuvwxyz123456" readonly
+                   aria-label="API Key Pública" />
+            <button class="pa-credential__copy"
+                    data-pa-copy="apiKeyPublic"
+                    title="Copiar API Key Pública"
+                    aria-label="Copiar API Key Pública">
+              <i data-lucide="copy" style="width:14px;height:14px;" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="pa-field">
+          <label class="pa-label" for="apiKeySecret">API Secret (Privada)</label>
+          <div class="pa-credential">
+            <input type="password" id="apiKeySecret" class="pa-input"
+                   data-pa-credential
+                   value="sk_sandbox_ZXCVBNMASDFGHJKLQWERTYUIOP987654" readonly
+                   aria-label="API Secret" />
+            <button class="pa-credential__copy"
+                    data-pa-copy="apiKeySecret"
+                    title="Copiar API Secret"
+                    aria-label="Copiar API Secret">
+              <i data-lucide="copy" style="width:14px;height:14px;" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="pa-alert pa-alert--info" role="note">
+          <i data-lucide="shield" style="width:15px;height:15px;flex-shrink:0;" aria-hidden="true"></i>
+          <span>Nunca compartas tu API Secret. Si crees que fue comprometida, rótala inmediatamente.</span>
+        </div>
+
+        <button class="pa-btn pa-btn--danger pa-btn--sm" style="align-self:flex-start;"
+                data-pa-rotate-key>
+          <i data-lucide="rotate-cw" style="width:13px;height:13px;" aria-hidden="true"></i>
+          Rotar clave API
+        </button>
+      </div>
+    </div>
+
+  </div>@* /columna derecha *@
+</div>
+
+@section Scripts {
+  <script src="~/js/modules/settings.js" asp-append-version="true"></script>
+}

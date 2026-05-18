@@ -1,0 +1,121 @@
+@*
+  _Sidebar.cshtml
+  Sidebar de navegación lateral. Detecta el controlador activo
+  para resaltar el enlace correspondiente automáticamente.
+*@
+
+@{
+  var ctrl = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower() ?? "";
+
+  // Helper local: devuelve "is-active" si el controlador coincide
+  string Active(string name) =>
+    ctrl == name.ToLower() ? "is-active" : "";
+
+  // Cuenta de notificaciones desde ViewBag (opcional)
+  int pendingCount = ViewBag.PendingCount ?? 0;
+}
+
+<aside id="paSidebar" class="pa-sidebar" role="navigation" aria-label="Navegación principal">
+
+  @* ── Logo ── *@
+  <div class="pa-logo">
+    <div class="pa-logo__icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+           stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+    </div>
+    <span class="pa-logo__text">PayAdmin</span>
+  </div>
+
+  @* ── Navigation ── *@
+  <nav class="pa-nav" aria-label="Menú principal">
+
+    @* PRINCIPAL *@
+    <div class="pa-nav__section">Principal</div>
+
+    <a href="@Url.Action("Index", "Dashboard")"
+       class="pa-nav__link @Active("Dashboard")"
+       title="Dashboard"
+       aria-current="@(Active("Dashboard") == "is-active" ? "page" : "false")">
+      <i data-lucide="layout-dashboard" class="pa-nav__icon" aria-hidden="true"></i>
+      <span class="pa-nav__label">Dashboard</span>
+    </a>
+
+    <a href="@Url.Action("Index", "Transacciones")"
+       class="pa-nav__link @Active("Transacciones")"
+       title="Transacciones">
+      <i data-lucide="credit-card" class="pa-nav__icon" aria-hidden="true"></i>
+      <span class="pa-nav__label">Transacciones</span>
+      @if (pendingCount > 0)
+      {
+        <span class="pa-nav__badge" aria-label="@pendingCount pendientes">@pendingCount</span>
+      }
+    </a>
+
+    <a href="@Url.Action("Index", "Reportes")"
+       class="pa-nav__link @Active("Reportes")"
+       title="Reportes">
+      <i data-lucide="bar-chart-2" class="pa-nav__icon" aria-hidden="true"></i>
+      <span class="pa-nav__label">Reportes</span>
+    </a>
+
+    <a href="@Url.Action("Index", "Conciliacion")"
+       class="pa-nav__link @Active("Conciliacion")"
+       title="Conciliación">
+      <i data-lucide="git-compare-arrows" class="pa-nav__icon" aria-hidden="true"></i>
+      <span class="pa-nav__label">Conciliación</span>
+    </a>
+
+    @* GESTIÓN *@
+    <div class="pa-nav__section">Gestión</div>
+
+    <a href="@Url.Action("Index", "Comercios")"
+       class="pa-nav__link @Active("Comercios")"
+       title="Comercios">
+      <i data-lucide="store" class="pa-nav__icon" aria-hidden="true"></i>
+      <span class="pa-nav__label">Comercios</span>
+    </a>
+
+    <a href="@Url.Action("Index", "Webhooks")"
+       class="pa-nav__link @Active("Webhooks")"
+       title="Webhooks">
+      <i data-lucide="webhook" class="pa-nav__icon" aria-hidden="true"></i>
+      <span class="pa-nav__label">Webhooks</span>
+    </a>
+
+    <a href="@Url.Action("Index", "Usuarios")"
+       class="pa-nav__link @Active("Usuarios")"
+       title="Usuarios">
+      <i data-lucide="users" class="pa-nav__icon" aria-hidden="true"></i>
+      <span class="pa-nav__label">Usuarios</span>
+    </a>
+
+    <a href="@Url.Action("Index", "Auditoria")"
+       class="pa-nav__link @Active("Auditoria")"
+       title="Auditoría">
+      <i data-lucide="shield-check" class="pa-nav__icon" aria-hidden="true"></i>
+      <span class="pa-nav__label">Auditoría</span>
+    </a>
+
+    @* SISTEMA *@
+    <div class="pa-nav__section">Sistema</div>
+
+    <a href="@Url.Action("Index", "Configuracion")"
+       class="pa-nav__link @Active("Configuracion")"
+       title="Configuración">
+      <i data-lucide="settings" class="pa-nav__icon" aria-hidden="true"></i>
+      <span class="pa-nav__label">Configuración</span>
+    </a>
+
+  </nav>@* /pa-nav *@
+
+  @* ── Footer: ambiente activo ── *@
+  <div class="pa-sidebar-footer">
+    <div class="pa-env-badge" id="paEnvBadge" title="Ambiente activo">
+      <span class="pa-env-dot" id="paEnvDot"></span>
+      <span id="paEnvLabel" class="pa-sidebar-footer__text">Sandbox</span>
+    </div>
+  </div>
+
+</aside>

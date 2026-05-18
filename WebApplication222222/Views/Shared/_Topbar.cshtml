@@ -1,0 +1,170 @@
+@*
+  _Topbar.cshtml
+  Barra superior: toggle sidebar, búsqueda global,
+  notificaciones, toggle tema, menú de usuario.
+*@
+@{
+  var userName  = User.Identity?.Name ?? "Admin";
+  var userInit  = userName.Length > 0 ? userName[0].ToString().ToUpper() : "A";
+  var userEmail = ViewBag.UserEmail as string ?? "admin@empresa.com";
+}
+
+<header class="pa-topbar" role="banner">
+
+  @* ── LEFT: toggle + breadcrumb ── *@
+  <div class="pa-topbar__left">
+    <button id="paSidebarToggle"
+            class="pa-topbar__btn"
+            aria-label="Abrir o cerrar navegación lateral"
+            aria-expanded="false"
+            aria-controls="paSidebar">
+      <i data-lucide="menu" style="width:19px;height:19px;" aria-hidden="true"></i>
+    </button>
+
+    <nav aria-label="Ruta de navegación" class="pa-topbar__breadcrumb hidden sm:flex">
+      <a href="@Url.Action("Index","Dashboard")" class="hover:text-brand transition-colors">
+        PayAdmin
+      </a>
+      <i data-lucide="chevron-right" style="width:13px;height:13px;margin:0 2px;" aria-hidden="true"></i>
+      <span class="pa-topbar__breadcrumb-current" id="paBreadcrumbCurrent">
+        @(ViewData["Title"] ?? "Dashboard")
+      </span>
+    </nav>
+  </div>
+
+  @* ── CENTER: búsqueda global ── *@
+  <div class="pa-topbar__search">
+    <i data-lucide="search" class="pa-topbar__search-icon" aria-hidden="true"></i>
+    <input type="search"
+           id="paGlobalSearch"
+           class="pa-topbar__search-input"
+           placeholder="Buscar transacción, cliente, código..."
+           autocomplete="off"
+           aria-label="Búsqueda global" />
+  </div>
+
+  @* ── RIGHT: acciones ── *@
+  <div class="pa-topbar__right">
+
+    @* Theme toggle *@
+    <button id="paThemeToggle"
+            class="pa-topbar__btn"
+            title="Cambiar tema"
+            aria-label="Cambiar a modo oscuro">
+      <i data-lucide="moon" style="width:18px;height:18px;" aria-hidden="true"></i>
+    </button>
+
+    @* Notifications *@
+    <div style="position:relative;">
+      <button id="paNotifBtn"
+              class="pa-topbar__btn"
+              aria-label="Notificaciones"
+              aria-haspopup="true"
+              aria-expanded="false">
+        <i data-lucide="bell" style="width:18px;height:18px;" aria-hidden="true"></i>
+        <span class="pa-notif-dot" aria-hidden="true"></span>
+      </button>
+
+      @* Dropdown *@
+      <div id="paNotifDropdown"
+           data-pa-dropdown
+           class="pa-hidden"
+           style="position:absolute;top:calc(100% + 8px);right:0;
+                  width:320px;background:var(--pa-surface);
+                  border:1px solid var(--pa-border);border-radius:12px;
+                  box-shadow:var(--pa-shadow-modal);z-index:200;overflow:hidden;"
+           role="menu"
+           aria-label="Lista de notificaciones">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--pa-border-light);
+                    display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:0.88rem;font-weight:700;">Notificaciones</span>
+          <span class="pa-badge pa-badge--brand">3 nuevas</span>
+        </div>
+        <ul style="margin:0;padding:0;list-style:none;max-height:300px;overflow-y:auto;">
+          <li style="padding:12px 16px;border-bottom:1px solid var(--pa-border-light);cursor:pointer;"
+              class="hover:bg-gray-50 transition-colors">
+            <p style="font-size:0.82rem;font-weight:600;margin:0 0 2px;color:var(--pa-text-primary);">
+              Pago rechazado detectado
+            </p>
+            <p style="font-size:0.75rem;color:var(--pa-text-muted);margin:0;">hace 5 minutos</p>
+          </li>
+          <li style="padding:12px 16px;border-bottom:1px solid var(--pa-border-light);cursor:pointer;"
+              class="hover:bg-gray-50 transition-colors">
+            <p style="font-size:0.82rem;font-weight:600;margin:0 0 2px;color:var(--pa-text-primary);">
+              Webhook fallido · endpoint /api/ipn
+            </p>
+            <p style="font-size:0.75rem;color:var(--pa-text-muted);margin:0;">hace 20 minutos</p>
+          </li>
+          <li style="padding:12px 16px;cursor:pointer;" class="hover:bg-gray-50 transition-colors">
+            <p style="font-size:0.82rem;font-weight:600;margin:0 0 2px;color:var(--pa-text-primary);">
+              Conciliación completada · @DateTime.Today.ToString("dd/MM/yyyy")
+            </p>
+            <p style="font-size:0.75rem;color:var(--pa-text-muted);margin:0;">hace 1 hora</p>
+          </li>
+        </ul>
+        <div style="padding:10px 16px;border-top:1px solid var(--pa-border-light);text-align:center;">
+          <a href="#" style="font-size:0.8rem;color:var(--pa-brand);font-weight:600;">
+            Ver todas las notificaciones
+          </a>
+        </div>
+      </div>
+    </div>
+
+    @* User menu *@
+    <div style="position:relative;">
+      <div id="paUserChip" class="pa-user-chip" role="button" tabindex="0"
+           aria-haspopup="true" aria-expanded="false" aria-label="Menú de usuario">
+        <div class="pa-user-avatar" aria-hidden="true">@userInit</div>
+        <div class="hidden sm:block">
+          <p class="pa-user-name">@userName</p>
+          <p class="pa-user-email">@userEmail</p>
+        </div>
+        <i data-lucide="chevron-down" style="width:14px;height:14px;color:var(--pa-text-muted);" aria-hidden="true"></i>
+      </div>
+
+      <div id="paUserMenu"
+           data-pa-dropdown
+           class="pa-hidden"
+           style="position:absolute;top:calc(100% + 8px);right:0;
+                  width:200px;background:var(--pa-surface);
+                  border:1px solid var(--pa-border);border-radius:10px;
+                  box-shadow:var(--pa-shadow-modal);z-index:200;overflow:hidden;"
+           role="menu">
+        <div style="padding:12px 14px;border-bottom:1px solid var(--pa-border-light);">
+          <p style="font-size:0.82rem;font-weight:700;margin:0;color:var(--pa-text-primary);">@userName</p>
+          <p style="font-size:0.73rem;color:var(--pa-text-muted);margin:0;">@userEmail</p>
+        </div>
+        <ul style="margin:0;padding:6px;list-style:none;">
+          <li>
+            <a href="@Url.Action("Index","Configuracion")" role="menuitem"
+               style="display:flex;align-items:center;gap:8px;padding:8px 10px;
+                      border-radius:7px;font-size:0.82rem;color:var(--pa-text-secondary);"
+               class="hover:bg-gray-50 transition-colors">
+              <i data-lucide="user" style="width:14px;height:14px;" aria-hidden="true"></i>
+              Mi perfil
+            </a>
+          </li>
+          <li>
+            <a href="@Url.Action("Index","Configuracion")" role="menuitem"
+               style="display:flex;align-items:center;gap:8px;padding:8px 10px;
+                      border-radius:7px;font-size:0.82rem;color:var(--pa-text-secondary);"
+               class="hover:bg-gray-50 transition-colors">
+              <i data-lucide="settings" style="width:14px;height:14px;" aria-hidden="true"></i>
+              Configuración
+            </a>
+          </li>
+        </ul>
+        <div style="padding:6px;border-top:1px solid var(--pa-border-light);">
+          <a asp-area="" asp-controller="Account" asp-action="Logout" role="menuitem"
+             style="display:flex;align-items:center;gap:8px;padding:8px 10px;
+                    border-radius:7px;font-size:0.82rem;color:var(--pa-rejected-text);"
+             class="hover:bg-red-50 transition-colors">
+            <i data-lucide="log-out" style="width:14px;height:14px;" aria-hidden="true"></i>
+            Cerrar sesión
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>@* /pa-topbar__right *@
+</header>

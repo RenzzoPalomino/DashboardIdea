@@ -1,0 +1,99 @@
+@*
+  Conciliacion/Index.cshtml
+  Módulo de conciliación de pagos.
+*@
+@{
+  ViewData["Title"] = "Conciliación";
+  Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="pa-page-header">
+  <div>
+    <h1 class="pa-page-title">Conciliación</h1>
+    <p class="pa-page-subtitle">Verificación de pagos procesados vs registros internos</p>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button class="pa-btn pa-btn--secondary">
+      <i data-lucide="upload" style="width:15px;height:15px;"></i>
+      Importar archivo
+    </button>
+    <button class="pa-btn pa-btn--primary">
+      <i data-lucide="play" style="width:15px;height:15px;"></i>
+      Ejecutar conciliación
+    </button>
+  </div>
+</div>
+
+@* Summary stats *@
+<div class="pa-conciliation-summary">
+  <div class="pa-concil-stat">
+    <p class="pa-concil-stat__value" style="color:var(--pa-approved-text);">2,289</p>
+    <p class="pa-concil-stat__label">Conciliados</p>
+  </div>
+  <div class="pa-concil-stat">
+    <p class="pa-concil-stat__value" style="color:var(--pa-pending-text);">52</p>
+    <p class="pa-concil-stat__label">Diferencias</p>
+  </div>
+  <div class="pa-concil-stat">
+    <p class="pa-concil-stat__value" style="color:var(--pa-rejected-text);">7</p>
+    <p class="pa-concil-stat__label">No encontrados</p>
+  </div>
+</div>
+
+<div class="pa-card">
+  <div class="pa-card__header">
+    <h2 class="pa-card__title">Resultados · @DateTime.Today.ToString("dd/MM/yyyy")</h2>
+    <div style="display:flex;gap:6px;">
+      <span class="pa-badge pa-badge--approved">2,289 OK</span>
+      <span class="pa-badge pa-badge--pending">52 diferencias</span>
+      <span class="pa-badge pa-badge--rejected">7 faltantes</span>
+    </div>
+  </div>
+  <div class="pa-card__body pa-card__body--flush">
+    <div class="pa-table-wrapper">
+      <table class="pa-table" aria-label="Resultados de conciliación">
+        <thead>
+          <tr>
+            <th scope="col">Código Op.</th>
+            <th scope="col">Monto Sistema</th>
+            <th scope="col">Monto Pasarela</th>
+            <th scope="col">Diferencia</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Fecha</th>
+          </tr>
+        </thead>
+        <tbody>
+          @{
+            var rows = new[] {
+              new { Id="OP-20241201-0001", SysAmount="S/. 1,200.00", GwAmount="S/. 1,200.00", Diff="S/. 0.00",  Status="conciliado" },
+              new { Id="OP-20241201-0002", SysAmount="S/. 340.50",   GwAmount="S/. 340.50",   Diff="S/. 0.00",  Status="conciliado" },
+              new { Id="OP-20241201-0003", SysAmount="S/. 220.00",   GwAmount="S/. 225.00",   Diff="S/. -5.00", Status="diferencia" },
+              new { Id="OP-20241201-0004", SysAmount="S/. 5,800.00", GwAmount="—",            Diff="—",         Status="faltante"   },
+            };
+          }
+          @foreach (var r in rows)
+          {
+            <tr>
+              <td><span class="pa-table__code">@r.Id</span></td>
+              <td>@r.SysAmount</td>
+              <td>@r.GwAmount</td>
+              <td style="font-weight:600;color:@(r.Diff == "S/. 0.00" ? "var(--pa-approved-text)" : "var(--pa-rejected-text)");">
+                @r.Diff
+              </td>
+              <td>
+                <span class="pa-badge pa-badge--@(r.Status == "conciliado" ? "approved" : r.Status == "diferencia" ? "pending" : "rejected")">
+                  @r.Status.Substring(0,1).ToUpper()@r.Status.Substring(1)
+                </span>
+              </td>
+              <td style="font-size:0.78rem;color:var(--pa-text-muted);">@DateTime.Today.ToString("dd/MM/yyyy")</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+@section Scripts{
+    <script src="~/js/modules/reconciliation.js" asp-append-version="true"></script>
+}

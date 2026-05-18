@@ -1,0 +1,95 @@
+@*
+  Usuarios/Index.cshtml
+  Gestión de usuarios administradores del panel.
+*@
+@{
+  ViewData["Title"] = "Usuarios";
+  Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="pa-page-header">
+  <div>
+    <h1 class="pa-page-title">Usuarios</h1>
+    <p class="pa-page-subtitle">Administradores con acceso al panel</p>
+  </div>
+  <button class="pa-btn pa-btn--primary">
+    <i data-lucide="user-plus" style="width:15px;height:15px;"></i>
+    Invitar usuario
+  </button>
+</div>
+
+<div class="pa-card">
+  <div class="pa-card__header">
+    <h2 class="pa-card__title">Usuarios del sistema</h2>
+    <div class="pa-input-group" style="width:220px;">
+      <i data-lucide="search" class="pa-input-icon" aria-hidden="true"></i>
+      <input type="search" class="pa-input pa-input--with-icon" placeholder="Buscar usuario..." />
+    </div>
+  </div>
+  <div class="pa-card__body pa-card__body--flush">
+    <div class="pa-table-wrapper">
+      <table class="pa-table" aria-label="Lista de usuarios">
+        <thead>
+          <tr>
+            <th scope="col">Usuario</th>
+            <th scope="col">Rol</th>
+            <th scope="col">Comercio</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Último acceso</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @{
+            var users = new[] {
+              new { Name="Valentina Torres",  Email="v.torres@@empresa.com",  Role="Super Admin",   Merchant="—",               Status="activo",   LastLogin="hace 2h" },
+              new { Name="Ricardo Mendoza",   Email="r.mendoza@@empresa.com", Role="Admin",         Merchant="TechStore Perú",   Status="activo",   LastLogin="hace 5h" },
+              new { Name="Carla Sánchez",     Email="c.sanchez@@empresa.com", Role="Analista",      Merchant="FashionHub SAC",   Status="activo",   LastLogin="hace 1d" },
+              new { Name="Miguel Castro",     Email="m.castro@@empresa.com",  Role="Solo lectura",  Merchant="Gourmet Express",  Status="inactivo", LastLogin="hace 7d" },
+              new { Name="Lucía Paredes",     Email="l.paredes@@empresa.com", Role="Admin",         Merchant="SportZone Lima",   Status="activo",   LastLogin="hace 3h" },
+            };
+            string RoleBadge(string r) => r switch { "Super Admin"=>"brand","Admin"=>"info","Analista"=>"approved",_=>"neutral" };
+          }
+          @foreach (var u in users)
+          {
+            <tr>
+              <td>
+                <div class="pa-user-card" style="padding:0;border:none;">
+                  <div class="pa-user-card__avatar" aria-hidden="true">@u.Name[0]</div>
+                  <div>
+                    <p class="pa-user-card__name">@u.Name</p>
+                    <p class="pa-user-card__role">@u.Email</p>
+                  </div>
+                </div>
+              </td>
+              <td><span class="pa-badge pa-badge--@RoleBadge(u.Role)">@u.Role</span></td>
+              <td style="font-size:0.82rem;color:var(--pa-text-muted);">@u.Merchant</td>
+              <td>
+                <span class="pa-badge pa-badge--@(u.Status == "activo" ? "approved" : "neutral")">
+                  @u.Status.Substring(0,1).ToUpper()@u.Status.Substring(1)
+                </span>
+              </td>
+              <td style="font-size:0.78rem;color:var(--pa-text-muted);">@u.LastLogin</td>
+              <td>
+                <div class="pa-table__actions">
+                  <button class="pa-btn--icon-ghost" title="Editar" aria-label="Editar usuario @u.Name">
+                    <i data-lucide="pencil" style="width:15px;height:15px;" aria-hidden="true"></i>
+                  </button>
+                  <button class="pa-btn--icon-ghost" title="@(u.Status == "activo" ? "Desactivar" : "Activar")"
+                          style="@(u.Status == "activo" ? "color:var(--pa-rejected-text);" : "color:var(--pa-approved-text);")"
+                          aria-label="@(u.Status == "activo" ? "Desactivar" : "Activar") @u.Name">
+                    <i data-lucide="@(u.Status == "activo" ? "user-x" : "user-check")"
+                       style="width:15px;height:15px;" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+@section Scripts{
+    <script src="~/js/modules/users.js" asp-append-version="true"></script>
+}

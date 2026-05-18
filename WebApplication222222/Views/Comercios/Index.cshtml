@@ -1,0 +1,79 @@
+@*
+  Comercios/Index.cshtml
+  Gestión de comercios afiliados a la pasarela.
+*@
+@{
+  ViewData["Title"] = "Comercios";
+  Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="pa-page-header">
+  <div>
+    <h1 class="pa-page-title">Comercios</h1>
+    <p class="pa-page-subtitle">Comercios afiliados a la pasarela de pagos</p>
+  </div>
+  <button class="pa-btn pa-btn--primary">
+    <i data-lucide="plus" style="width:15px;height:15px;"></i>
+    Nuevo comercio
+  </button>
+</div>
+
+@* Search + filter *@
+<div class="pa-card" style="margin-bottom:16px;">
+  <div class="pa-card__body">
+    <div class="pa-filters">
+      <div class="pa-input-group" style="flex:1;min-width:200px;">
+        <i data-lucide="search" class="pa-input-icon" aria-hidden="true"></i>
+        <input type="search" class="pa-input pa-input--with-icon" placeholder="Buscar comercio..." />
+      </div>
+      <select class="pa-select" style="min-width:150px;">
+        <option value="">Todos los estados</option>
+        <option>Activo</option>
+        <option>Inactivo</option>
+        <option>Suspendido</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+@* Grid de comercios *@
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
+  @{
+    var merchants = new[] {
+      new { Name="TechStore Perú",    Ruc="20512345678", Status="activo",    MerchantId="MC-001", Volume="S/. 245,000", Init="T" },
+      new { Name="FashionHub SAC",    Ruc="20698765432", Status="activo",    MerchantId="MC-002", Volume="S/. 128,500", Init="F" },
+      new { Name="SportZone Lima",    Ruc="20745612398", Status="suspendido",MerchantId="MC-003", Volume="S/. 72,300",  Init="S" },
+      new { Name="Gourmet Express",   Ruc="20487123654", Status="activo",    MerchantId="MC-004", Volume="S/. 310,200", Init="G" },
+      new { Name="Casa Digital SAC",  Ruc="20321654987", Status="inactivo",  MerchantId="MC-005", Volume="S/. 0",       Init="C" },
+      new { Name="Viajes & Tours SAC",Ruc="20159753468", Status="activo",    MerchantId="MC-006", Volume="S/. 89,700",  Init="V" },
+    };
+    string StatusBadge(string s) => s switch { "activo" => "approved", "suspendido" => "pending", _ => "rejected" };
+  }
+  @foreach (var m in merchants)
+  {
+    <div class="pa-merchant-card">
+      <div class="pa-merchant-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="pa-merchant-logo" aria-hidden="true">@m.Init</div>
+          <div>
+            <p style="font-size:0.88rem;font-weight:700;margin:0;color:var(--pa-text-primary);">@m.Name</p>
+            <p style="font-size:0.74rem;color:var(--pa-text-muted);margin:0;font-family:'JetBrains Mono',monospace;">@m.MerchantId</p>
+          </div>
+        </div>
+        <span class="pa-badge pa-badge--@StatusBadge(m.Status)">@m.Status.Substring(0,1).ToUpper()@m.Status.Substring(1)</span>
+      </div>
+      <dl class="pa-detail-list">
+        <div class="pa-detail-row"><dt>RUC</dt><dd style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;">@m.Ruc</dd></div>
+        <div class="pa-detail-row"><dt>Volumen mensual</dt><dd style="font-weight:700;">@m.Volume</dd></div>
+      </dl>
+      <div style="display:flex;gap:6px;">
+        <button class="pa-btn pa-btn--secondary pa-btn--sm" style="flex:1;">
+          <i data-lucide="eye" style="width:13px;height:13px;"></i> Ver
+        </button>
+        <button class="pa-btn pa-btn--ghost pa-btn--sm" style="flex:1;">
+          <i data-lucide="settings" style="width:13px;height:13px;"></i> Config
+        </button>
+      </div>
+    </div>
+  }
+</div>

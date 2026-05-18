@@ -1,0 +1,268 @@
+/* ================================================================
+   payadmin.pages.css
+   Estilos específicos por página/módulo
+   ================================================================ */
+
+/* ────────────────────────────────────────────────────────────────
+   DASHBOARD
+   ──────────────────────────────────────────────────────────────── */
+.pa-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.pa-dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 360px;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.pa-dash-grid .pa-chart-card { grid-column: span 2; }
+
+/* Chart range buttons */
+.pa-range-btn {
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--pa-border);
+  background: transparent;
+  border-radius: var(--pa-radius-xs);
+  cursor: pointer;
+  color: var(--pa-text-muted);
+  font-family: inherit;
+  transition: all var(--pa-transition);
+}
+.pa-range-btn.is-active {
+  background: var(--pa-brand);
+  border-color: var(--pa-brand);
+  color: #fff;
+}
+.pa-range-btn:hover:not(.is-active) { border-color: var(--pa-brand); color: var(--pa-brand); }
+
+/* ────────────────────────────────────────────────────────────────
+   TRANSACTIONS
+   ──────────────────────────────────────────────────────────────── */
+.pa-tx-filters { margin-bottom: 16px; }
+
+/* ────────────────────────────────────────────────────────────────
+   TRANSACTION DETAIL
+   ──────────────────────────────────────────────────────────────── */
+.pa-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.pa-detail-timeline {
+  list-style: none;
+  margin: 0; padding: 0;
+  position: relative;
+}
+.pa-detail-timeline::before {
+  content: '';
+  position: absolute;
+  left: 10px; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--pa-border);
+}
+.pa-detail-timeline__item {
+  display: flex;
+  gap: 14px;
+  padding-bottom: 18px;
+  position: relative;
+}
+.pa-detail-timeline__dot {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--pa-surface);
+  border: 2px solid var(--pa-border);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  z-index: 1;
+}
+.pa-detail-timeline__dot--active { border-color: var(--pa-brand); background: var(--pa-brand-light); }
+.pa-detail-timeline__dot--done   { border-color: var(--pa-approved); background: var(--pa-approved-bg); }
+.pa-detail-timeline__dot--error  { border-color: var(--pa-rejected); background: var(--pa-rejected-bg); }
+.pa-detail-timeline__label { font-size: 0.82rem; font-weight: 600; color: var(--pa-text-primary); }
+.pa-detail-timeline__time  { font-size: 0.75rem; color: var(--pa-text-muted); margin-top: 2px; }
+
+/* ────────────────────────────────────────────────────────────────
+   SETTINGS
+   ──────────────────────────────────────────────────────────────── */
+.pa-settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.pa-logo-upload {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 2px dashed var(--pa-border);
+  border-radius: 10px;
+  background: var(--pa-bg);
+  transition: border-color var(--pa-transition);
+}
+.pa-logo-upload:hover { border-color: var(--pa-brand); }
+
+.pa-logo-preview {
+  width: 64px; height: 64px;
+  border-radius: 10px;
+  background: var(--pa-brand-light);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.pa-logo-preview img { object-fit: contain; }
+
+/* ────────────────────────────────────────────────────────────────
+   REPORTS
+   ──────────────────────────────────────────────────────────────── */
+.pa-reports-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* ────────────────────────────────────────────────────────────────
+   WEBHOOKS
+   ──────────────────────────────────────────────────────────────── */
+.pa-webhook-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--pa-border-light);
+}
+.pa-webhook-item:last-child { border-bottom: none; }
+
+.pa-webhook-url {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--pa-brand);
+  word-break: break-all;
+}
+
+/* ────────────────────────────────────────────────────────────────
+   USERS
+   ──────────────────────────────────────────────────────────────── */
+.pa-user-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--pa-border-light);
+}
+.pa-user-card:last-child { border-bottom: none; }
+
+.pa-user-card__avatar {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--pa-brand-light);
+  color: var(--pa-brand);
+  flex-shrink: 0;
+}
+
+.pa-user-card__name { font-size: 0.875rem; font-weight: 600; color: var(--pa-text-primary); }
+.pa-user-card__role { font-size: 0.77rem; color: var(--pa-text-muted); }
+
+/* ────────────────────────────────────────────────────────────────
+   RECONCILIATION
+   ──────────────────────────────────────────────────────────────── */
+.pa-conciliation-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.pa-concil-stat {
+  text-align: center;
+  padding: 16px;
+  background: var(--pa-bg);
+  border-radius: 10px;
+  border: 1px solid var(--pa-border-light);
+}
+.pa-concil-stat__value { font-size: 1.3rem; font-weight: 700; color: var(--pa-text-primary); }
+.pa-concil-stat__label { font-size: 0.78rem; color: var(--pa-text-muted); font-weight: 500; margin-top: 3px; }
+
+/* ────────────────────────────────────────────────────────────────
+   AUDIT
+   ──────────────────────────────────────────────────────────────── */
+.pa-audit-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--pa-radius-xs);
+  font-size: 0.73rem;
+  font-weight: 600;
+  background: #f3f4f6;
+  color: #4b5563;
+}
+.pa-audit-tag--create { background: var(--pa-approved-bg); color: var(--pa-approved-text); }
+.pa-audit-tag--update { background: var(--pa-info-bg);     color: var(--pa-info-text); }
+.pa-audit-tag--delete { background: var(--pa-rejected-bg); color: var(--pa-rejected-text); }
+.pa-audit-tag--login  { background: var(--pa-pending-bg);  color: var(--pa-pending-text); }
+
+/* ────────────────────────────────────────────────────────────────
+   MERCHANTS / COMERCIOS
+   ──────────────────────────────────────────────────────────────── */
+.pa-merchant-card {
+  background: var(--pa-surface);
+  border-radius: var(--pa-radius);
+  border: 1px solid var(--pa-border-light);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform var(--pa-transition), box-shadow var(--pa-transition);
+}
+.pa-merchant-card:hover { transform: translateY(-2px); box-shadow: var(--pa-shadow-lg); }
+
+.pa-merchant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pa-merchant-logo {
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  background: var(--pa-brand-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; font-weight: 700; color: var(--pa-brand);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* ────────────────────────────────────────────────────────────────
+   RESPONSIVE PAGES
+   ──────────────────────────────────────────────────────────────── */
+@media (max-width: 1199px) {
+  .pa-kpi-grid  { grid-template-columns: repeat(2, 1fr); }
+  .pa-dash-grid { grid-template-columns: 1fr; }
+  .pa-dash-grid .pa-chart-card { grid-column: span 1; }
+}
+
+@media (max-width: 767px) {
+  .pa-kpi-grid          { grid-template-columns: 1fr 1fr; }
+  .pa-settings-grid     { grid-template-columns: 1fr; }
+  .pa-reports-grid      { grid-template-columns: 1fr; }
+  .pa-detail-grid       { grid-template-columns: 1fr; }
+  .pa-conciliation-summary { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .pa-kpi-grid { grid-template-columns: 1fr; }
+}

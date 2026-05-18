@@ -1,0 +1,15 @@
+@*
+  _GlobalLoader.cshtml
+  Overlay de carga global. Controlado por core/loader.js:
+    PayAdmin.loader.show('Mensaje...')
+    PayAdmin.loader.hide()
+*@
+
+<div id="paLoader"
+     class="pa-loader-overlay is-hidden"
+     role="status"
+     aria-live="polite"
+     aria-label="Cargando">
+  <div class="pa-spinner" aria-hidden="true"></div>
+  <p class="pa-loader-text">Procesando...</p>
+</div>

@@ -1,0 +1,122 @@
+@*
+  Webhooks/Index.cshtml
+  Gestión de endpoints webhook y log de eventos.
+*@
+@{
+  ViewData["Title"] = "Webhooks";
+  Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="pa-page-header">
+  <div>
+    <h1 class="pa-page-title">Webhooks</h1>
+    <p class="pa-page-subtitle">Endpoints de notificación y registro de eventos</p>
+  </div>
+  <button class="pa-btn pa-btn--primary">
+    <i data-lucide="plus" style="width:15px;height:15px;"></i>
+    Agregar endpoint
+  </button>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+
+  @* Endpoints configurados *@
+  <div class="pa-card">
+    <div class="pa-card__header">
+      <h2 class="pa-card__title">Endpoints Configurados</h2>
+      <span class="pa-badge pa-badge--brand">3 activos</span>
+    </div>
+    <div class="pa-card__body pa-card__body--flush">
+      @{
+        var endpoints = new[] {
+          new { Url="https://miempresa.com/api/ipn",         Events="payment.approved, payment.rejected", Status="activo",   LastCall="hace 2m" },
+          new { Url="https://miempresa.com/api/webhooks",    Events="payment.*",                          Status="activo",   LastCall="hace 15m" },
+          new { Url="https://staging.miempresa.com/api/ipn", Events="payment.approved",                   Status="inactivo", LastCall="hace 3d" },
+        };
+      }
+      @foreach (var ep in endpoints)
+      {
+        <div class="pa-webhook-item" style="padding:14px 20px;">
+          <div style="flex:1;min-width:0;">
+            <p class="pa-webhook-url">@ep.Url</p>
+            <p style="font-size:0.74rem;color:var(--pa-text-muted);margin:4px 0 0;">
+              Eventos: @ep.Events
+            </p>
+            <p style="font-size:0.74rem;color:var(--pa-text-muted);margin:2px 0 0;">
+              Última llamada: @ep.LastCall
+            </p>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+            <span class="pa-badge pa-badge--@(ep.Status == "activo" ? "approved" : "neutral")">
+              @ep.Status.Substring(0,1).ToUpper()@ep.Status.Substring(1)
+            </span>
+            <div style="display:flex;gap:4px;">
+              <button class="pa-btn--icon-ghost" title="Probar endpoint" aria-label="Probar @ep.Url">
+                <i data-lucide="zap" style="width:14px;height:14px;" aria-hidden="true"></i>
+              </button>
+              <button class="pa-btn--icon-ghost" title="Editar" aria-label="Editar @ep.Url">
+                <i data-lucide="pencil" style="width:14px;height:14px;" aria-hidden="true"></i>
+              </button>
+              <button class="pa-btn--icon-ghost" title="Eliminar" aria-label="Eliminar @ep.Url"
+                      style="color:var(--pa-rejected-text);">
+                <i data-lucide="trash-2" style="width:14px;height:14px;" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  @* Log de eventos *@
+  <div class="pa-card">
+    <div class="pa-card__header">
+      <h2 class="pa-card__title">Log de Eventos Recientes</h2>
+      <button class="pa-btn pa-btn--ghost pa-btn--sm">
+        <i data-lucide="refresh-cw" style="width:13px;height:13px;"></i>
+        Actualizar
+      </button>
+    </div>
+    <div class="pa-card__body pa-card__body--flush">
+      @{
+        var logs = new[] {
+          new { Event="payment.approved", Code="200", Time="10:34:12", Status="ok" },
+          new { Event="payment.rejected", Code="200", Time="10:28:05", Status="ok" },
+          new { Event="payment.approved", Code="500", Time="10:21:33", Status="error" },
+          new { Event="payment.approved", Code="200", Time="10:14:47", Status="ok" },
+          new { Event="payment.pending",  Code="404", Time="10:08:22", Status="error" },
+        };
+      }
+      <ul style="list-style:none;margin:0;padding:0;">
+        @foreach (var log in logs)
+        {
+          <li style="display:flex;align-items:center;gap:10px;padding:10px 20px;
+                     border-bottom:1px solid var(--pa-border-light);">
+            <span class="pa-badge pa-badge--@(log.Status == "ok" ? "approved" : "rejected")" style="flex-shrink:0;">
+              @log.Code
+            </span>
+            <span style="font-size:0.8rem;font-family:'JetBrains Mono',monospace;
+                         color:var(--pa-text-secondary);flex:1;">@log.Event</span>
+            <span style="font-size:0.75rem;color:var(--pa-text-muted);flex-shrink:0;">@log.Time</span>
+          </li>
+        }
+      </ul>
+    </div>
+    <div class="pa-card__footer">
+      <a href="#" style="font-size:0.8rem;color:var(--pa-brand);font-weight:600;">Ver log completo</a>
+    </div>
+  </div>
+
+</div>
+
+@section Scripts {
+  <script>
+    // Bind test-endpoint buttons
+    document.querySelectorAll('[title="Probar endpoint"]').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const restore = PayAdmin.loader.startBtn(this);
+        setTimeout(() => { restore(); PayAdmin.toast.success('Endpoint respondió 200 OK'); }, 1500);
+      });
+    });
+  </script>
+}

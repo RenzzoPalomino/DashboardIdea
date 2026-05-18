@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="PayAdmin — Panel de administración de pagos" />
+    <title>@(ViewData["Title"] != null ? $"{ViewData["Title"]} — PayAdmin" : "PayAdmin")</title>
+
+    @* ① Tailwind config (MUST be before CDN script) *@
+    <script>
+        window.tailwind = window.tailwind || {};
+        tailwind.config = {
+            darkMode: ['class', '[data-theme="dark"]'],
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { DEFAULT: '#1262f8', hover: '#0d4fd6', light: '#eff6ff' },
+                        surface: '#f5f7fb',
+                    },
+                    fontFamily: {
+                        sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
+                },
+            },
+        };
+    </script>
+
+    @* ② Tailwind CSS CDN *@
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    @* ③ Lucide Icons *@
+    <script src="https://unpkg.com/lucide@@latest/dist/umd/lucide.min.js"></script>
+
+    @* ④ Theme script (before body to prevent flash) *@
+    <script src="~/js/core/theme.js" asp-append-version="true"></script>
+
+    @* ⑤ Custom CSS (always) *@
+    <link rel="stylesheet" href="~/css/payadmin.base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/payadmin.layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/payadmin.components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/payadmin.pages.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/payadmin.dark.css" asp-append-version="true" />
+
+    @* ⑥ Page-specific head scripts (Chart.js, etc.) *@
+    @await RenderSectionAsync("HeadScripts", required: false)
+</head>
+<body>
+
+    @* Global Loader *@
+    @await Html.PartialAsync("_GlobalLoader")
+
+    @* App Shell *@
+    <div class="pa-layout" id="paLayout">
+
+        @* Sidebar *@
+        @await Html.PartialAsync("_Sidebar")
+
+        @* Mobile overlay *@
+        <div class="pa-sidebar-overlay" id="paOverlay" aria-hidden="true"></div>
+
+        @* Main area *@
+        <div class="pa-main" id="paMain">
+
+            @* Topbar *@
+            @await Html.PartialAsync("_Topbar")
+
+            @* Page content *@
+            <main class="pa-content" id="paContent"
+                  data-page-title="@ViewData["Title"]"
+                  role="main">
+                @RenderBody()
+            </main>
+
+            @* Footer *@
+            @await Html.PartialAsync("_Footer")
+
+        </div>@* /pa-main *@
+    </div>@* /pa-layout *@
+
+    @* Payment detail modal (available globally) *@
+    @await Html.PartialAsync("_PaymentModal")
+
+    @* Toast container *@
+    @await Html.PartialAsync("_ToastContainer")
+
+    @* ⑦ Core JS (always) *@
+    <script src="~/js/payadmin.js" asp-append-version="true"></script>
+    <script src="~/js/core/loader.js" asp-append-version="true"></script>
+    <script src="~/js/core/toast.js" asp-append-version="true"></script>
+    <script src="~/js/core/layout.js" asp-append-version="true"></script>
+    <script src="~/js/core/topbar.js" asp-append-version="true"></script>
+
+    @* ⑧ Page-specific scripts *@
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

@@ -1,0 +1,137 @@
+@*
+  _PaymentModal.cshtml
+  Modal de detalle de pago. Disponible globalmente en el layout.
+  Se abre con: PayAdmin.transactions.openModal('OP-XXXX', dataObj?)
+  Se cierra con: PayAdmin.transactions.closeModal()
+
+  Los campos con id="paModal*" son poblados dinámicamente
+  por modules/transactions.js → populateModal(data).
+*@
+
+<div id="paPaymentModal"
+     class="pa-modal-backdrop is-hidden"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="paModalTitle"
+     aria-describedby="paModalSubtitle">
+
+  <div class="pa-modal">
+
+    @* ── Header ── *@
+    <div class="pa-modal__header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="pa-modal__icon" aria-hidden="true">
+          <i data-lucide="receipt" style="width:18px;height:18px;color:var(--pa-brand);"></i>
+        </div>
+        <div>
+          <h2 class="pa-modal__title" id="paModalTitle">Detalle de Pago</h2>
+          <p class="pa-modal__subtitle" id="paModalSubtitle">
+            <span id="paModalOpCode">—</span>
+          </p>
+        </div>
+      </div>
+      <button class="pa-modal__close"
+              data-pa-modal-close
+              aria-label="Cerrar modal de detalle">
+        <i data-lucide="x" style="width:16px;height:16px;" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    @* ── Body ── *@
+    <div class="pa-modal__body">
+
+      @* Status banner *@
+      <div id="paModalBanner" class="pa-status-banner pa-status-banner--pending" aria-live="polite">
+        <i data-lucide="clock" style="width:18px;height:18px;" aria-hidden="true"></i>
+        <span id="paModalBannerText">Pago Pendiente</span>
+      </div>
+
+      <div class="pa-modal-grid">
+
+        @* Cliente *@
+        <div class="pa-modal-section">
+          <h3 class="pa-modal-section__title">
+            <i data-lucide="user" style="width:14px;height:14px;" aria-hidden="true"></i>
+            Información del Cliente
+          </h3>
+          <dl class="pa-detail-list">
+            <div class="pa-detail-row">
+              <dt>Nombre</dt>
+              <dd id="paModalClientName">—</dd>
+            </div>
+            <div class="pa-detail-row">
+              <dt>Correo</dt>
+              <dd id="paModalClientEmail">—</dd>
+            </div>
+            <div class="pa-detail-row">
+              <dt>Documento</dt>
+              <dd id="paModalClientDoc">—</dd>
+            </div>
+            <div class="pa-detail-row">
+              <dt>Teléfono</dt>
+              <dd id="paModalClientPhone">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        @* Transacción *@
+        <div class="pa-modal-section">
+          <h3 class="pa-modal-section__title">
+            <i data-lucide="credit-card" style="width:14px;height:14px;" aria-hidden="true"></i>
+            Información de Transacción
+          </h3>
+          <dl class="pa-detail-list">
+            <div class="pa-detail-row">
+              <dt>Monto</dt>
+              <dd id="paModalAmount" style="font-weight:700;color:var(--pa-text-primary);">—</dd>
+            </div>
+            <div class="pa-detail-row">
+              <dt>Moneda</dt>
+              <dd id="paModalCurrency">—</dd>
+            </div>
+            <div class="pa-detail-row">
+              <dt>Método</dt>
+              <dd id="paModalMethod">—</dd>
+            </div>
+            <div class="pa-detail-row">
+              <dt>Fecha</dt>
+              <dd id="paModalDate">—</dd>
+            </div>
+            <div class="pa-detail-row">
+              <dt>Referencia</dt>
+              <dd id="paModalRef" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        @* Respuesta pasarela (span 2 cols) *@
+        <div class="pa-modal-section" style="grid-column:span 2;">
+          <h3 class="pa-modal-section__title">
+            <i data-lucide="server" style="width:14px;height:14px;" aria-hidden="true"></i>
+            Respuesta de la Pasarela
+          </h3>
+          <div class="pa-code-block">
+            <pre id="paModalGateway" aria-label="Respuesta JSON de la pasarela">{ }</pre>
+          </div>
+        </div>
+
+      </div>@* /pa-modal-grid *@
+    </div>@* /pa-modal__body *@
+
+    @* ── Footer ── *@
+    <div class="pa-modal__footer">
+      <button class="pa-btn pa-btn--ghost" data-pa-modal-close>
+        Cerrar
+      </button>
+      <button id="paModalVoucherBtn" class="pa-btn pa-btn--secondary">
+        <i data-lucide="download" style="width:15px;height:15px;" aria-hidden="true"></i>
+        Descargar Comprobante
+      </button>
+      <button id="paModalRetryBtn" class="pa-btn pa-btn--primary">
+        <i data-lucide="refresh-cw" style="width:15px;height:15px;" aria-hidden="true"></i>
+        Reintentar Consulta
+      </button>
+    </div>
+
+  </div>@* /pa-modal *@
+</div>@* /pa-modal-backdrop *@
